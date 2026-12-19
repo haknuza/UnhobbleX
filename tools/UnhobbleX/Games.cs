@@ -1189,6 +1189,7 @@ namespace UnhobbleX
         ToolStripDropDown statusHelpPopup;
         readonly Timer statusPopupTimer = new Timer { Interval = 10000 };
         List<GameInfo> games = new List<GameInfo>(); readonly List<GameInfo> extra = new List<GameInfo>();
+        int extraAtScanStart;
         readonly Font titleFont = new Font("Segoe UI", 20f, FontStyle.Bold), subFont = new Font("Segoe UI", 11f), nameFont = new Font("Segoe UI", 11.5f, FontStyle.Bold),
                       statusFont = new Font("Segoe UI", 10.5f), buttonFont = new Font("Segoe UI", 10f, FontStyle.Bold), smallFont = new Font("Segoe UI", 9f);
         bool building, hasNvidia, scanAgain, scanned; volatile bool closing; bool? onGpu;
@@ -1271,6 +1272,8 @@ namespace UnhobbleX
                 else {
                     var snapshot = (GameDiscovery.Snapshot)e.Result;
                     games = snapshot.Games; hasNvidia = snapshot.HasNvidia; onGpu = snapshot.PhysXOnGpu; scanned = true;
+                    // A picker can finish while the worker is still using its older folder list.
+                    for (int i = extraAtScanStart; i < extra.Count; ++i) ShowSelection(extra[i]);
                     Build();
                 }
                 if (scanAgain) { scanAgain = false; Reload(true); }
@@ -1330,6 +1333,7 @@ namespace UnhobbleX
         {
             if (closing || IsDisposed || Disposing) return;
             if (discovery.IsBusy) { scanAgain |= force; return; }
+            extraAtScanStart = extra.Count;
             GameDiscovery.Start(discovery, new ScanRequest { Force = force, Extra = extra.ToArray() });
         }
 
@@ -2309,8 +2313,13 @@ namespace UnhobbleX
         {
             Installer.RememberFolder(g.Dir); extra.Add(g);
             GameDiscovery.Invalidate();
-            for (int i = 0; i < games.Count; i++) if (games[i].Def == g.Def) games[i] = g;
+            ShowSelection(g);
             Say(DisplayName(g.Def) + " found.", Good);
+        }
+
+        void ShowSelection(GameInfo g)
+        {
+            for (int i = 0; i < games.Count; i++) if (games[i].Def == g.Def) games[i] = g;
         }
 
         protected override void Dispose(bool disposing)

@@ -1683,7 +1683,7 @@ namespace UnhobbleX
                     {
                         if(row.Key==anchorKey) scroll=rows.Top+row.Panel.Top-anchorOffset;
                         if(rebuilt && row.Key==focusKey && !operationBusy) {
-                            Control target=focusRole=="play"?(Control)row.Play:focusRole=="more"?row.More:row.Status;
+                            Control target = focusRole == "play" ? row.Play : focusRole == "more" ? (Control)row.More : row.Status;
                             if(target.CanFocus)target.Focus();
                         }
                     }

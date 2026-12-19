@@ -45,6 +45,7 @@ if(Test-Path -LiteralPath $panel){
     $bl2=Join-Path $root 'steamapps\common\Borderlands 2'
     $reason=$null
     if([UnhobbleX.Installer]::Identify($bl2,[ref]$reason) -or $reason -notlike '*PhysXLoader.dll*'){throw 'Missing Borderlands 2 loader was not reported'}
+    if([UnhobbleX.Installer]::Identify($root,[ref]$reason) -or $reason){throw 'An unrelated folder produced a loader warning'}
     [IO.File]::WriteAllText((Join-Path $bl2 'Binaries\Win32\PhysXLoader.dll'),'original')
     if(![UnhobbleX.Installer]::Identify($bl2,[ref]$reason) -or $reason){throw 'Restored Borderlands 2 loader was not recognized'}
     Write-Output 'Passed panel discovery checks for nested and missing loaders.'

@@ -2294,7 +2294,8 @@ namespace UnhobbleX
             if (path == null) return;
             string problem;
             var g = Installer.Identify(path, out problem);
-            if (g == null) { Say(problem ?? "No supported game found in that folder (it needs the game's .exe).", Bad); return; }
+            if (problem != null) { Say(problem, Warn); return; }
+            if (g == null) { Say("No supported game found in that folder (it needs the game's .exe).", Bad); return; }
             Installer.RememberFolder(g.Dir); extra.Add(g);
             GameDiscovery.Invalidate();
             for (int i = 0; i < games.Count; i++) if (games[i].Def == g.Def) games[i] = g;
